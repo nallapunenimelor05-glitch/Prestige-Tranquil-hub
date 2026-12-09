@@ -101,8 +101,8 @@
 
 <script type="module">
   // SETUP: Replace these two values with your own Supabase project details.
-  const SUPABASE_URL = "YOUR_SUPABASE_PROJECT_URL";
-  const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
+  const SUPABASE_URL = "https://wsvfxtpnhlzvgqubnpzd.supabase.co/rest/v1/";
+  const SUPABASE_ANON_KEY = "sb_publishable_imBmcIFQaxH0aLu18d9O5w_iP5uLKKl";
   import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm").then(({createClient}) => {
     if (SUPABASE_URL.startsWith("YOUR_") || SUPABASE_ANON_KEY.startsWith("YOUR_")) {
       document.getElementById("configWarning").classList.remove("hidden"); return;
