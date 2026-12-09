@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prestige Tranquil | Community Hub</title>
+  <meta name="theme-color" content="#172b3a">
+  <style>
+    :root{--navy:#172b3a;--blue:#25465a;--gold:#c9a96e;--cream:#f5f2eb;--white:#fff;--muted:#687783;--line:#e6e2d9;--red:#a33b3b;--green:#28744d}
+    *{box-sizing:border-box} body{margin:0;background:var(--cream);color:#1f2c34;font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Arial}
+    header{background:linear-gradient(120deg,var(--navy),#29485b);color:white;padding:22px 18px 28px}
+    .wrap{max-width:1050px;margin:auto}.top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .brand{font-size:20px;font-weight:750;letter-spacing:.2px}.brand small{display:block;font-size:12px;font-weight:400;color:#e8d8b8;letter-spacing:1.4px;text-transform:uppercase}
+    .hero{padding:28px 0 4px}.hero h1{font-size:clamp(26px,5vw,40px);line-height:1.15;margin:0 0 8px}.hero p{margin:0;color:#e3e9ed;max-width:650px}
+    main{max-width:1050px;margin:22px auto;padding:0 14px 50px}
+    .card{background:white;border:1px solid var(--line);border-radius:16px;padding:20px;margin:14px 0;box-shadow:0 5px 20px #1b34400a}
+    h2{font-size:20px;margin:0 0 12px;color:var(--navy)} h3{font-size:17px;margin:0 0 5px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+    label{display:block;font-size:13px;font-weight:650;margin:12px 0 5px;color:#43525c}
+    input,select,textarea{width:100%;padding:12px;border:1px solid #d8dfe2;border-radius:10px;background:white;font:inherit;color:#1f2c34}
+    textarea{min-height:90px;resize:vertical}
+    button{border:0;border-radius:10px;background:var(--navy);color:white;padding:11px 16px;font:600 14px inherit;cursor:pointer}
+    button.secondary{background:#e9eef0;color:var(--navy)} button.gold{background:var(--gold);color:#172b3a}
+    button.danger{background:#f7e9e9;color:var(--red)} button:disabled{opacity:.5;cursor:not-allowed}
+    .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.muted{color:var(--muted);font-size:14px}
+    .notice,.item{padding:13px 0;border-bottom:1px solid var(--line)} .notice:last-child,.item:last-child{border:0}
+    .pill{display:inline-block;border-radius:99px;padding:3px 9px;background:#f3ead8;color:#795b28;font-size:12px;font-weight:700}
+    .status{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.4px}
+    .hidden{display:none!important}.msg{padding:11px 13px;border-radius:10px;margin:12px 0;background:#edf4f7;color:#24485a}
+    .msg.error{background:#faeeee;color:#963737}.msg.success{background:#eaf5ed;color:#256342}
+    footer{text-align:center;padding:24px;color:#6e7a80;font-size:13px}
+    @media(max-width:600px){header{padding:18px 15px 23px}.card{padding:16px}.top{align-items:flex-start}}
+  </style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="top"><div class="brand">PRESTIGE TRANQUIL <small>Community Hub</small></div><button id="signOutBtn" class="secondary hidden">Sign out</button></div>
+  <div class="hero"><h1>Your community, connected.</h1><p>Community updates, events and resident support — all in one place.</p></div>
+</div></header>
+<main>
+  <div id="configWarning" class="card hidden"><h2>Website setup required</h2><p>Add your Supabase Project URL and anon key in the setup section of <b>index.html</b> before using the portal.</p></div>
+  <div id="message" class="msg hidden" role="status"></div>
+  <section id="authCard" class="card">
+    <h2>Resident sign in</h2>
+    <p class="muted">Enter your email. We’ll send you a secure sign-in link. No phone OTP or SMS payment is needed.</p>
+    <label for="email">Email address</label><input id="email" type="email" placeholder="you@example.com" autocomplete="email">
+    <div class="actions"><button id="sendLinkBtn">Send sign-in link</button></div>
+    <p class="muted">After signing in, complete your resident registration. Your access will remain pending until an administrator approves it.</p>
+  </section>
+
+  <section id="registerCard" class="card hidden">
+    <h2>Resident registration</h2>
+    <div class="grid">
+      <div><label for="fullName">Full name</label><input id="fullName" autocomplete="name"></div>
+      <div><label for="flatNumber">Flat number</label><input id="flatNumber" placeholder="Example: A-1204"></div>
+      <div><label for="residentType">Resident type</label><select id="residentType"><option value="owner">Owner</option><option value="tenant">Tenant</option><option value="family">Family member</option></select></div>
+    </div>
+    <div class="actions"><button id="registerBtn">Submit registration</button></div>
+  </section>
+
+  <section id="pendingCard" class="card hidden">
+    <h2>Registration received</h2><p>Your registration is awaiting administrator approval. You’ll be able to access community information after approval.</p>
+    <p class="muted" id="pendingDetails"></p>
+  </section>
+
+  <section id="residentArea" class="hidden">
+    <div class="card"><h2>Welcome to the community</h2><p class="muted" id="welcomeText"></p></div>
+    <div class="grid">
+      <section class="card"><h2>Community notices</h2><div id="noticesList" class="muted">Loading notices…</div></section>
+      <section class="card"><h2>Upcoming events</h2><div id="eventsList" class="muted">Loading events…</div></section>
+    </div>
+    <section class="card">
+      <h2>Submit a request</h2>
+      <label for="requestCategory">Category</label><select id="requestCategory"><option>Maintenance</option><option>Water</option><option>Security</option><option>Housekeeping</option><option>Other</option></select>
+      <label for="requestDescription">Describe your request</label><textarea id="requestDescription" placeholder="Please explain how we can help…"></textarea>
+      <div class="actions"><button id="submitRequestBtn">Submit request</button></div>
+    </section>
+    <section class="card"><h2>My requests</h2><div id="myRequests" class="muted">Loading your requests…</div></section>
+  </section>
+
+  <section id="adminArea" class="hidden">
+    <section class="card"><h2>Administrator dashboard</h2><p class="muted">Manage resident requests, publish notices and add community events.</p></section>
+    <div class="grid">
+      <section class="card"><h2>Publish a notice</h2>
+        <label for="noticeTitle">Title</label><input id="noticeTitle">
+        <label for="noticeBody">Message</label><textarea id="noticeBody"></textarea>
+        <div class="actions"><button id="publishNoticeBtn">Publish notice</button></div>
+      </section>
+      <section class="card"><h2>Add an event</h2>
+        <label for="eventTitle">Event title</label><input id="eventTitle">
+        <label for="eventDate">Event date</label><input id="eventDate" type="date">
+        <label for="eventDescription">Description</label><textarea id="eventDescription"></textarea>
+        <div class="actions"><button id="addEventBtn">Add event</button></div>
+      </section>
+    </div>
+    <section class="card"><h2>Pending resident registrations</h2><div id="pendingResidents">Loading…</div></section>
+    <section class="card"><h2>All resident requests</h2><div id="allRequests">Loading…</div></section>
+  </section>
+</main>
+<footer>Prestige Tranquil Community Hub</footer>
+
+<script type="module">
+  // SETUP: Replace these two values with your own Supabase project details.
+  const SUPABASE_URL = "YOUR_SUPABASE_PROJECT_URL";
+  const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
+  import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm").then(({createClient}) => {
+    if (SUPABASE_URL.startsWith("YOUR_") || SUPABASE_ANON_KEY.startsWith("YOUR_")) {
+      document.getElementById("configWarning").classList.remove("hidden"); return;
+    }
+    start(createClient(SUPABASE_URL, SUPABASE_ANON_KEY));
+  });
+
+  function start(sb) {
+    const $ = id => document.getElementById(id);
+    const show = (id, yes=true) => $(id).classList.toggle("hidden", !yes);
+    function message(text, kind="") { $("message").textContent=text; $("message").className="msg "+kind; }
+    function esc(s="") { return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+
+    $("sendLinkBtn").onclick = async () => {
+      const email=$("email").value.trim();
+      if(!email) return message("Please enter your email address.","error");
+      const {error}=await sb.auth.signInWithOtp({email, options:{emailRedirectTo:location.origin}});
+      if(error) return message(error.message,"error");
+      message("Sign-in link sent. Open your email and tap the link on this device.","success");
+    };
+    $("signOutBtn").onclick = async () => { await sb.auth.signOut(); location.reload(); };
+
+    $("registerBtn").onclick = async () => {
+      const full=$("fullName").value.trim(), flat=$("flatNumber").value.trim(), type=$("residentType").value;
+      if(full.length<2 || !flat) return message("Enter your full name and flat number.","error");
+      const {error}=await sb.rpc("submit_resident_registration",{p_full_name:full,p_flat_number:flat,p_resident_type:type});
+      if(error) return message(error.message,"error");
+      message("Registration submitted. Please wait for admin approval.","success"); await refresh();
+    };
+    $("submitRequestBtn").onclick = async () => {
+      const description=$("requestDescription").value.trim();
+      if(!description) return message("Please describe your request.","error");
+      const {error}=await sb.from("resident_requests").insert({category:$("requestCategory").value,description});
+      if(error) return message(error.message,"error");
+      $("requestDescription").value=""; message("Your request has been submitted.","success"); await loadMyRequests();
+    };
+    $("publishNoticeBtn").onclick = async () => {
+      const title=$("noticeTitle").value.trim(), body=$("noticeBody").value.trim();
+      if(!title||!body) return message("Enter both notice title and message.","error");
+      const {data:{user}}=await sb.auth.getUser();
+      const {error}=await sb.from("community_notices").insert({title,body,created_by:user.id});
+      if(error) return message(error.message,"error");
+      $("noticeTitle").value=$("noticeBody").value=""; message("Notice published.","success"); await loadNotices();
+    };
+    $("addEventBtn").onclick = async () => {
+      const title=$("eventTitle").value.trim();
+      if(!title) return message("Enter an event title.","error");
+      const {data:{user}}=await sb.auth.getUser();
+      const {error}=await sb.from("community_events").insert({title,description:$("eventDescription").value.trim(),event_date:$("eventDate").value||null,created_by:user.id});
+      if(error) return message(error.message,"error");
+      $("eventTitle").value=$("eventDescription").value=$("eventDate").value=""; message("Event added.","success"); await loadEvents();
+    };
+
+    async function loadProfile(user) {
+      const {data,error}=await sb.from("resident_profiles").select("*").eq("user_id",user.id).maybeSingle();
+      if(error) throw error; return data;
+    }
+    async function refresh() {
+      const {data:{user}}=await sb.auth.getUser();
+      show("authCard",!user); show("signOutBtn",!!user);
+      show("registerCard",false); show("pendingCard",false); show("residentArea",false); show("adminArea",false);
+      if(!user) return;
+      const profile=await loadProfile(user);
+      if(!profile) { show("registerCard"); $("email").value=user.email||""; return; }
+      if(profile.status!=="approved") { show("pendingCard"); $("pendingDetails").textContent=`Flat ${profile.flat_number} • Status: ${profile.status}`; return; }
+      $("welcomeText").textContent=`${profile.full_name} • Flat ${profile.flat_number}`;
+      show("residentArea"); await loadNotices(); await loadEvents(); await loadMyRequests();
+      if(profile.role==="admin") { show("adminArea"); await loadPendingResidents(); await loadAllRequests(); }
+    }
+    async function loadNotices(){
+      const {data,error}=await sb.from("community_notices").select("id,title,body,created_at").order("created_at",{ascending:false}).limit(30);
+      $("noticesList").innerHTML=error?esc(error.message):(data.length?data.map(n=>`<div class="notice"><h3>${esc(n.title)}</h3><div>${esc(n.body)}</div><div class="muted">${new Date(n.created_at).toLocaleString()}</div></div>`).join():"No notices yet.");
+    }
+    async function loadEvents(){
+      const {data,error}=await sb.from("community_events").select("id,title,description,event_date").order("event_date",{ascending:true}).limit(30);
+      $("eventsList").innerHTML=error?esc(error.message):(data.length?data.map(e=>`<div class="notice"><h3>${esc(e.title)}</h3><div>${esc(e.description||"")}</div><div class="muted">${esc(e.event_date||"Date to be announced")}</div></div>`).join():"No events announced yet.");
+    }
+    async function loadMyRequests(){
+      const {data,error}=await sb.from("resident_requests").select("id,category,description,status,created_at").order("created_at",{ascending:false});
+      $("myRequests").innerHTML=error?esc(error.message):(data.length?data.map(r=>`<div class="item"><b>${esc(r.category)}</b> <span class="pill">${esc(r.status)}</span><div>${esc(r.description)}</div><div class="muted">${new Date(r.created_at).toLocaleString()}</div></div>`).join():"You haven't submitted any requests.");
+    }
+    async function loadPendingResidents(){
+      const {data,error}=await sb.from("resident_profiles").select("user_id,full_name,flat_number,resident_type,status").eq("status","pending").order("created_at");
+      $("pendingResidents").innerHTML=error?esc(error.message):(data.length?data.map(p=>`<div class="item"><b>${esc(p.full_name)}</b> • ${esc(p.flat_number)} • ${esc(p.resident_type)} <button class="gold" data-approve="${p.user_id}">Approve</button></div>`).join():"No pending registrations.");
+      $("pendingResidents").querySelectorAll("[data-approve]").forEach(b=>b.onclick=async()=>{
+        const {error}=await sb.rpc("approve_resident",{target_user_id:b.dataset.approve});
+        if(error) message(error.message,"error"); else {message("Resident approved.","success");await refresh();}
+      });
+    }
+    async function loadAllRequests(){
+      const {data,error}=await sb.from("resident_requests").select("id,user_id,category,description,status,created_at").order("created_at",{ascending:false}).limit(100);
+      $("allRequests").innerHTML=error?esc(error.message):(data.length?data.map(r=>`<div class="item"><b>${esc(r.category)}</b> <span class="pill">${esc(r.status)}</span><div>${esc(r.description)}</div><div class="muted">Resident ID: ${esc(r.user_id)}</div><label>Update status</label><select data-status="${r.id}"><option ${r.status==="submitted"?"selected":""}>submitted</option><option ${r.status==="in_progress"?"selected":""}>in_progress</option><option ${r.status==="resolved"?"selected":""}>resolved</option><option ${r.status==="closed"?"selected":""}>closed</option></select></div>`).join():"No requests yet.");
+      $("allRequests").querySelectorAll("[data-status]").forEach(s=>s.onchange=async()=>{
+        const {error}=await sb.from("resident_requests").update({status:s.value}).eq("id",s.dataset.status);
+        if(error) message(error.message,"error"); else message("Request status updated.","success");
+      });
+    }
+    sb.auth.onAuthStateChange(()=>setTimeout(()=>refresh().catch(e=>message(e.message,"error")),0));
+    refresh().catch(e=>message(e.message,"error"));
+  }
+</script>
+</body>
+</html>
